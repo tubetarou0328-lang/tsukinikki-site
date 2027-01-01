@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MITOCHI — 友達からの招待</title>
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;max-width:680px;margin:48px auto;padding:0 24px;background:#0e1a1f;color:#f7f1e4;line-height:1.8}
+    h1{font-size:28px;margin-bottom:8px}
+    .card{background:#16252c;border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:20px;margin:20px 0}
+    .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:22px;font-weight:700;letter-spacing:0.08em;color:#7ce39b}
+    .btn{display:inline-block;padding:12px 18px;border-radius:12px;background:#7ce39b;color:#0e1a1f;font-weight:700;text-decoration:none;margin-right:10px;margin-top:8px}
+    .sub{background:#233741;color:#f7f1e4}
+    a{color:#ffbf66}
+  </style>
+</head>
+<body>
+  <p>MITOCHI</p>
+  <h1>歩いて町の霧を晴らす冒険へ、招待が届きました。</h1>
+  <div class="card">
+    <div id="codeWrap" style="display:none">
+      <p>招待コード：<span id="inviteCode" class="code"></span></p>
+      <a id="openAppLink" class="btn" href="jp.asa.app://invite">アプリを開いてコードを受け取る</a>
+      <button id="copyInviteBtn" type="button" class="btn sub" style="border:0;cursor:pointer;font-size:inherit;font-family:inherit">招待コード＋リンクをコピー（インストール後に貼付）</button>
+      <p id="copyStatus" style="display:none;color:#7ce39b;font-size:14px;margin:8px 0 0"></p>
+    </div>
+    <p id="noCodeMsg" style="display:none">アプリをインストールして、毎日の散歩で自分の町の霧を晴らしましょう。</p>
+    <p style="margin-top:16px">
+      <a class="btn sub" href="https://testflight.apple.com/join/uWQ7HCtJ">TestFlight で参加</a>
+      <a class="btn sub" href="https://apps.apple.com/jp/app/id6800192754">App Store で見る</a>
+    </p>
+  </div>
+  <p><a href="./index.html">MITOCHIトップ</a> · <a href="./support.html">サポート</a> · <a href="./privacy.html">プライバシーポリシー</a></p>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var rawCode = (params.get("code") || "").trim().toUpperCase();
+      var rawRef = (params.get("ref") || "").trim().toLowerCase();
+      if (/^[0-9A-F]{8}$/.test(rawCode)) {
+        document.getElementById("codeWrap").style.display = "block";
+        document.getElementById("inviteCode").textContent = rawCode;
+        var target = "jp.asa.app://invite?code=" + encodeURIComponent(rawCode);
+        if (/^[0-9a-f]{8,24}$/.test(rawRef)) {
+          target += "&ref=" + encodeURIComponent(rawRef);
+        }
+        document.getElementById("openAppLink").setAttribute("href", target);
+        var copyBtn = document.getElementById("copyInviteBtn");
+        var copyStatus = document.getElementById("copyStatus");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", function () {
+            var finishCopy = function () {
+              copyStatus.textContent = "コピーしました！インストール後、アプリの「地図 > 友達」で貼り付けてください。";
+              copyStatus.style.display = "block";
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(target).then(finishCopy).catch(function () {
+                window.prompt("下の招待リンクをコピーしてください", target);
+              });
+            } else {
+              var area = document.createElement("textarea");
+              area.value = target;
+              area.style.position = "fixed";
+              area.style.opacity = "0";
+              document.body.appendChild(area);
+              area.select();
+              try {
+                if (document.execCommand("copy")) {
+                  finishCopy();
+                } else {
+                  window.prompt("下の招待リンクをコピーしてください", target);
+                }
+              } catch (_) {
+                window.prompt("下の招待リンクをコピーしてください", target);
+              } finally {
+                document.body.removeChild(area);
+              }
+            }
+          });
+        }
+      } else {
+        document.getElementById("noCodeMsg").style.display = "block";
+      }
+    })();
+  </script>
+</body>
+</html>
